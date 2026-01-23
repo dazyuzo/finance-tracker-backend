@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Ví Tiền Của Khang</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .dashboard { display: flex; gap: 20px; margin-bottom: 30px; }
+        .card { border: 1px solid #ddd; padding: 20px; flex: 1; border-radius: 8px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .money { font-size: 24px; font-weight: bold; margin-top: 10px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        .income { color: green; }
+        .expense { color: red; }
+    </style>
+</head>
+<body>
+    <h1>💰 Quản Lý Chi Tiêu</h1>
+    
+    <div id="dashboard" class="dashboard">Loading...</div>
+
+    <h2>📜 Lịch sử giao dịch</h2>
+    <table id="transactionTable">
+        <thead>
+            <tr>
+                <th>Ngày</th>
+                <th>Nội dung</th>
+                <th>Danh mục</th>
+                <th>Số tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+
+    <script>
+        const API_URL = "http://localhost:5146/api"; // Chú ý: Cắt bớt chữ /Dashboard đi
+
+        // 1. Hàm lấy Tổng kết (Cũ)
+        async function loadDashboard() {
+            const res = await fetch(`${API_URL}/Dashboard`);
+            const data = await res.json();
+            
+            document.getElementById("dashboard").innerHTML = `
+                <div class="card">
+                    <div>Thu Nhập</div>
+                    <div class="money income">+ ${data.totalIncome.toLocaleString()} đ</div>
+                </div>
+                <div class="card">
+                    <div>Chi Tiêu</div>
+                    <div class="money expense">- ${data.totalExpense.toLocaleString()} đ</div>
+                </div>
+                <div class="card">
+                    <div>Số Dư</div>
+                    <div class="money" style="color:blue">= ${data.balance.toLocaleString()} đ</div>
+                </div>
+            `;
+        }
+
+        // 2. Hàm lấy Danh sách (Mới)
+        async function loadTransactions() {
+            const res = await fetch(`${API_URL}/Transaction`);
+            const list = await res.json();
+            
+            const tbody = document.querySelector("#transactionTable tbody");
+            tbody.innerHTML = ""; // Xóa trắng trước khi vẽ
+
+            list.forEach(item => {
+                // Xác định màu sắc: Nếu danh mục là Income thì màu xanh, Expense thì màu đỏ
+                // (Lưu ý: Backend phải trả về Category.Type thì mới check được, tạm thời mình cứ để màu đen)
+                const date = new Date(item.date).toLocaleDateString('vi-VN');
+                
+                const row = `
+                    <tr>
+                        <td>${date}</td>
+                        <td>${item.note || "Không có ghi chú"}</td>
+                        <td>${item.category ? item.category.name : "N/A"}</td> 
+                        <td style="font-weight:bold">${item.amount.toLocaleString()} đ</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Chạy cả 2 hàm cùng lúc
+        loadDashboard();
+        loadTransactions();
+    </script>
+</body>
+</html>

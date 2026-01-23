@@ -1,9 +1,19 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-// ??ng k� SQL Server
+// Đăng ký SQL Server
 builder.Services.AddDbContext<FinanceTrackerAPI.Models.AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+// 1. Thêm dịch vụ CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", builder =>
+    {
+        builder.AllowAnyOrigin() // Cho phép tất cả nguồn (Web nào cũng gọi được)
+               .AllowAnyMethod() // Cho phép GET, POST, PUT, DELETE
+               .AllowAnyHeader(); // Cho phép mọi header
+    });
+});
 
 // Add services to the container.
 
@@ -21,6 +31,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseCors("AllowAll"); // 2. Kích hoạt CORS
 app.UseAuthorization();
 
 app.MapControllers();
